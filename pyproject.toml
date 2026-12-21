@@ -1,0 +1,9 @@
+[project]
+name = "stackpulse"
+version = "0.1.0"
+requires-python = ">=3.13,<3.15"
+dependencies = ["fastapi","uvicorn[standard]","confluent-kafka","httpx"]
+
+[dependency-groups]
+train = ["scikit-learn==1.9.0", "pyarrow==23.0.1"]
+dev = ["ruff"]
