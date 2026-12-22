@@ -1,29 +1,19 @@
+# Локальные зависимости и кеши
 .venv/
 __pycache__/
+*.py[cod]
 .ruff_cache/
-*.parquet
 node_modules/
+
+# Исходные датасеты и результаты экспериментов
+*.parquet
+/reports/
+
+# Локальные настройки и ключи
 .env
-reports/
 .env.*
 !.env.example
 *.pem
 *.key
 *.pfx
-*.log
-.coverage
-.pytest_cache/
-.idea/
-.vscode/
-Thumbs.db
-.DS_Store
-*.py[cod]
-*.bundle
-*.tmp
 *.p12
-*.tsbuildinfo
-.mypy_cache/
-htmlcov/
-coverage.xml
-build/
-dist/

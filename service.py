@@ -31,7 +31,7 @@ from worker import init_dlq
 
 logger = logging.getLogger(__name__)
 
-with gzip.open("demo.json.gz", "rt", encoding="utf8") as file:
+with gzip.open("data/demo.json.gz", "rt", encoding="utf8") as file:
     demo = json.load(file)
 
 
@@ -332,6 +332,7 @@ async def observe():
 async def lifespan(app):
     global producer
     db.init()
+    monitor.ensure_topic()
     producer = Producer(
         {"bootstrap.servers": "kafka:9092", "enable.idempotence": True, "linger.ms": 3}
     )

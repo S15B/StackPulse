@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 api = httpx.Client(base_url="http://127.0.0.1:8077/api/", trust_env=False, timeout=15)
 

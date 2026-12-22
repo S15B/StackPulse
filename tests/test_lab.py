@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 import httpx
 
-import lab
 import service
+from tools import lab
 
 
 class ScaleTests(unittest.IsolatedAsyncioTestCase):

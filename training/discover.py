@@ -7,8 +7,9 @@ from collections import Counter, defaultdict
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from corpus import split
 from lexicon import skills
+
+from .corpus import split
 
 
 def discover(path, minimum, limit):

@@ -136,6 +136,31 @@ class PollingTests(unittest.IsolatedAsyncioTestCase):
             await service.record_final({"status": "finished", "sent": 120})
         self.assertEqual(record.call_count, 2)
 
+    async def test_final_record_retries_clickhouse_503(self):
+        snapshot = {
+            "run": "test",
+            "started": 1,
+            "mode": "replay",
+            "search": "",
+            "rate": 10,
+            "cycles": 1,
+            "status": "finished",
+            "sent": 120,
+        }
+        with (
+            patch.object(
+                service.db.client,
+                "post",
+                side_effect=[
+                    httpx.Response(503, request=httpx.Request("POST", "http://db/")),
+                    httpx.Response(200, request=httpx.Request("POST", "http://db/")),
+                ],
+            ) as post,
+            patch.object(asyncio, "sleep"),
+        ):
+            await service.record_final(snapshot)
+        self.assertEqual(post.call_count, 2)
+
     async def test_pass(self):
         requests = []
         active = peak = 0

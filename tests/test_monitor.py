@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from confluent_kafka import OFFSET_INVALID, TopicPartition
+from confluent_kafka import OFFSET_INVALID, KafkaError, KafkaException, TopicPartition
 
 import monitor
 
@@ -37,6 +37,29 @@ class MonitorTests(unittest.TestCase):
             TopicPartition("vacancies", 1, 35),
             TopicPartition("other", 1, 100),
         ]
+
+    def test_topic_ready_before_first_message(self):
+        created = Mock()
+        self.admin.create_topics.return_value = {"vacancies": created}
+        monitor.ensure_topic()
+        (topic,) = self.admin.create_topics.call_args.args[0]
+        self.assertEqual((topic.topic, topic.num_partitions), ("vacancies", 8))
+        created.result.assert_called_once()
+        created.result.side_effect = KafkaException(
+            KafkaError(KafkaError.TOPIC_ALREADY_EXISTS)
+        )
+        monitor.ensure_topic()
+        created.result.side_effect = KafkaException(
+            KafkaError(KafkaError.REQUEST_TIMED_OUT)
+        )
+        with self.assertRaises(KafkaException):
+            monitor.ensure_topic()
+
+    def test_empty_topic_has_zero_lag(self):
+        self.commits.topic_partitions = []
+        for future in self.admin.list_offsets.return_value.values():
+            future.result.return_value.offset = 0
+        self.assertEqual(monitor.sample()["lag"], 0)
 
     def test_committed_lag(self):
         self.assertEqual(

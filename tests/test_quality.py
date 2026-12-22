@@ -8,11 +8,11 @@ from core import model
 
 class QualityTests(unittest.TestCase):
     def test_quality_report(self):
-        report = json.loads(Path("quality.json").read_text(encoding="utf8"))
+        report = json.loads(Path("training/quality.json").read_text(encoding="utf8"))
         self.assertEqual(report["labels"], model()[0])
         self.assertEqual(
             report["demo"],
-            len(json.loads(gzip.decompress(Path("demo.json.gz").read_bytes()))),
+            len(json.loads(gzip.decompress(Path("data/demo.json.gz").read_bytes()))),
         )
         self.assertLessEqual(report["known"], report["demo"])
         self.assertEqual(report["test"], 3490)

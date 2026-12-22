@@ -11,8 +11,9 @@ from sklearn.metrics import confusion_matrix, f1_score
 from sklearn.svm import LinearSVC
 
 from core import ROLE_TOKEN, classify, clean, document, model, predict, salary
-from corpus import split
 from skill_model import skill_evidence
+
+from .corpus import split
 
 
 def label(role):
@@ -82,7 +83,7 @@ def evaluate(rows, train, test):
             "macro": round(f1_score(expected, forecasts, average="macro"), 6),
         }
 
-    demo = json.loads(gzip.decompress(Path("demo.json.gz").read_bytes()))
+    demo = json.loads(gzip.decompress(Path("data/demo.json.gz").read_bytes()))
     report = {
         "train": len(train),
         "test": len(test),
@@ -92,7 +93,7 @@ def evaluate(rows, train, test):
         "demo": len(demo),
         "known": sum(bool(skill_evidence(r["title"], r["text"])) for r in demo),
     }
-    Path("quality.json").write_text(
+    Path(__file__).with_name("quality.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8"
     )
     print(
@@ -145,7 +146,7 @@ def main():
             w: [round(tf.idf_[j], 6), *clf.coef_[:, j].round(6).tolist()]
             for w, j in tf.vocabulary_.items()
         }
-        Path("model.json").write_text(
+        Path("data/model.json").write_text(
             json.dumps(
                 [clf.classes_.tolist(), clf.intercept_.tolist(), weights],
                 ensure_ascii=False,
@@ -161,7 +162,7 @@ def main():
             if re.search(r"@|https?:|(?:\d[ ()\-]*){9}", document(r)):
                 continue
             demo.append(r)
-        Path("demo.json.gz").write_bytes(
+        Path("data/demo.json.gz").write_bytes(
             gzip.compress(json.dumps(demo, ensure_ascii=False).encode(), mtime=0)
         )
         print("demo", len(demo))

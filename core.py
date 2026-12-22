@@ -94,7 +94,7 @@ def document(r):
 
 @lru_cache
 def model():
-    with open("model.json", encoding="utf8") as f:
+    with open("data/model.json", encoding="utf8") as f:
         return json.load(f)
 
 

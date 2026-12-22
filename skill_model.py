@@ -23,7 +23,9 @@ def features(title, text):
 @lru_cache
 def load_skills():
     return json.loads(
-        Path(__file__).with_name("skill_weights.json").read_text(encoding="utf8")
+        (Path(__file__).parent / "data" / "skill_weights.json").read_text(
+            encoding="utf8"
+        )
     )
 
 

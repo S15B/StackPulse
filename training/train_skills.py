@@ -12,9 +12,10 @@ from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.svm import LinearSVC
 
 from core import clean
-from corpus import split
 from lexicon import PRACTICE, TECH, extract
 from skill_model import features, predict_skills, skill_evidence
+
+from .corpus import split
 
 
 def metrics(y, p):
@@ -83,10 +84,12 @@ def train(path):
         "common_model": metrics(truth[:, common], predicted[:, common]),
     }
     print(report)
-    Path("skill_weights.json").write_text(
+    Path("data/skill_weights.json").write_text(
         json.dumps(weights, ensure_ascii=False, separators=(",", ":")), encoding="utf8"
     )
-    Path("skill_quality.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    Path(__file__).with_name("skill_quality.json").write_text(
+        json.dumps(report, indent=2), encoding="utf8"
+    )
 
 
 if __name__ == "__main__":

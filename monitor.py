@@ -4,8 +4,13 @@ from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
-from confluent_kafka import ConsumerGroupTopicPartitions, KafkaException, TopicPartition
-from confluent_kafka.admin import AdminClient, OffsetSpec
+from confluent_kafka import (
+    ConsumerGroupTopicPartitions,
+    KafkaError,
+    KafkaException,
+    TopicPartition,
+)
+from confluent_kafka.admin import AdminClient, NewTopic, OffsetSpec
 
 GROUP = "nlp"
 TOPIC = "vacancies"
@@ -34,6 +39,16 @@ def _client():
     return AdminClient(
         {"bootstrap.servers": "kafka:9092", "client.id": "stackpulse-monitor"}
     )
+
+
+def ensure_topic():
+    # Группа должна получить разделы до первой публикации и замера скорости.
+    topic = NewTopic(TOPIC, num_partitions=8, replication_factor=1)
+    try:
+        _client().create_topics([topic], request_timeout=15)[TOPIC].result()
+    except KafkaException as exc:
+        if exc.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
+            raise
 
 
 def sample():
@@ -76,6 +91,8 @@ def sample():
         end = future.result().offset
         offset = committed.get(tp.partition)
         lag = end - offset if offset is not None and end >= offset else None
+        if offset is None and end == 0:
+            lag = 0
         partitions.append(
             {"id": tp.partition, "end": end, "committed": offset, "lag": lag}
         )

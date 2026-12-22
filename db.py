@@ -16,7 +16,11 @@ def sql(query, body="", **params):
         content=body,
     )
     if r.is_error:
-        raise RuntimeError(r.text[:400])
+        raise httpx.HTTPStatusError(
+            f"ClickHouse HTTP {r.status_code}: {r.text[:400]}",
+            request=r.request,
+            response=r,
+        )
     return r.text
 
 
